@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: erp_lite
+          POSTGRES_USER: erp
+          POSTGRES_PASSWORD: erp_local
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U erp -d erp_lite"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: postgresql://erp:erp_local@localhost:5432/erp_lite?schema=public
+      JWT_SECRET: ci-secret-with-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate -w backend
+      - run: npm run check
+      - run: npm test -w backend
+      - run: npm run build

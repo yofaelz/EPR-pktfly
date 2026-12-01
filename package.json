@@ -1,0 +1,23 @@
+{
+  "name": "erp-lite",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build --workspaces",
+    "check": "npm run check --workspaces",
+    "db:generate": "npm run db:generate -w backend",
+    "db:migrate": "npm run db:migrate -w backend",
+    "db:seed": "npm run db:seed -w backend"
+  },
+  "overrides": {
+    "effect": "^3.22.5"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
